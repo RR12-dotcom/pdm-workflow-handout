@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDM 流程設計入門：模具請購單</title>
+<meta name="claude:search" content="SOLIDWORKS PDM 工作流程設計的學員講義，以模具請購單為案例。學員照順序一步步操作：安裝用戶端、建狀態與轉換、建變數、資料卡、序號和後台範本，最後開兩張單驗收。彩色分組的單頁教學文件，左側目錄、可複製的設定名稱、隨堂測驗與名詞表。">
+<style>
+:root{--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#ffffff;--soft:#f1f5f9;
+--accent:#2563eb;--accent-bg:#eff6ff;--ok:#16a34a;--c:#2563eb;--cl:#eff6ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.8}
+.layout{display:flex;max-width:1320px;margin:0 auto}
+/* 目錄 */
+nav.toc{position:sticky;top:0;align-self:flex-start;width:290px;flex:none;height:100vh;overflow-y:auto;padding:28px 14px 40px 18px;background:var(--card);border-right:1px solid var(--line)}
+nav.toc .toc-title{font-weight:800;font-size:13px;letter-spacing:.12em;color:var(--muted);margin:0 0 10px 10px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc li{margin:2px 0}
+nav.toc a{display:block;padding:7px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.45;border-left:4px solid var(--c)}
+nav.toc a:hover{background:var(--cl)}
+nav.toc a.active{background:var(--c);color:#fff;font-weight:700}
+/* 章節分組顏色：導入藍、跟做綠、收尾紅、延伸紫、複習橘 */
+nav.toc li:nth-child(-n+4),#sec-1,#sec-2,#sec-3,#sec-4{--c:#2563eb;--cl:#eff6ff}
+nav.toc li:nth-child(n+5):nth-child(-n+11),#sec-5,#sec-6,#sec-7,#sec-8,#sec-9,#sec-10,#sec-11{--c:#16a34a;--cl:#f0fdf4}
+nav.toc li:nth-child(12),#sec-12{--c:#dc2626;--cl:#fef2f2}
+nav.toc li:nth-child(13),#sec-13{--c:#7c3aed;--cl:#f5f3ff}
+nav.toc li:nth-child(n+14),#sec-14,#sec-15,#sec-16{--c:#ea580c;--cl:#fff7ed}
+nav.toc li a{--c:inherit}
+main{flex:1;min-width:0;padding:32px 48px 80px;max-width:940px}
+/* 頁首 */
+.hero{background:linear-gradient(135deg,#2563eb 0%,#0891b2 100%);color:#fff;border-radius:16px;padding:28px 32px;margin:0 0 20px;box-shadow:0 8px 24px rgba(37,99,235,.25)}
+.hero h1{font-size:32px;line-height:1.3;margin:0 0 6px;color:#fff}
+.hero p{margin:0;opacity:.92;font-size:16px}
+h1{font-size:30px;line-height:1.35;margin:0 0 8px}
+h2{font-size:24px;margin:56px 0 16px;padding:12px 18px;border-radius:12px;background:var(--cl);color:var(--c);border-left:8px solid var(--c)}
+h3{font-size:19px;margin:28px 0 8px;display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+p{margin:10px 0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#e0e7ff;color:#3730a3;border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+ul,ol{padding-left:1.6em;margin:8px 0}
+li{margin:5px 0}
+ol>li::marker{color:var(--accent);font-weight:800}
+ul>li::marker{color:var(--accent)}
+.note{background:#fffbeb;border:1px solid #fde68a;border-left:6px solid #f59e0b;padding:10px 16px;border-radius:10px;margin:16px 0}
+.note p{margin:6px 0}
+.tbl{overflow-x:auto;margin:14px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 1px 3px rgba(15,23,42,.06)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{background:#1e40af;color:#fff;font-weight:700;border-bottom:0}
+tbody tr:nth-child(even) td,table tr:nth-child(even) td{background:#f8fafc}
+td:first-child,th:first-child{min-width:6.5em}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,"PingFang TC","Microsoft JhengHei",monospace;font-size:15.5px;line-height:1.65}
+pre.code{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+.prompt{border:2px solid #16a34a;border-radius:12px;margin:14px 0;background:#fff;overflow:hidden}
+.prompt-bar{display:flex;justify-content:space-between;align-items:center;background:#16a34a;padding:6px 10px 6px 16px;font-weight:700;color:#fff;font-size:15px}
+.prompt pre{padding:14px 16px;color:#14532d;font-weight:600}
+button.copy{font:inherit;font-size:14px;font-weight:700;color:#16a34a;background:#fff;border:0;border-radius:8px;padding:5px 16px;cursor:pointer;min-height:34px}
+button.copy:hover{background:#dcfce7}
+button.copy.done{background:#14532d;color:#fff}
+details.answer{border:1px solid #fed7aa;border-radius:10px;padding:8px 14px;margin:12px 0 24px;background:#fff7ed}
+details.answer summary{cursor:pointer;font-weight:700;color:#ea580c}
+figure.flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.menu-btn{display:none}
+@media (max-width:860px){
+  body{font-size:16px}
+  .layout{display:block}
+  nav.toc{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:0}
+  nav.toc .toc-title{display:none}
+  .menu-btn{display:block;width:100%;font:inherit;font-weight:700;text-align:left;background:#2563eb;color:#fff;border:0;padding:14px 18px;cursor:pointer}
+  nav.toc ol{display:none;padding:8px 10px 12px}
+  nav.toc.open ol{display:block}
+  main{padding:16px 14px 60px}
+  .hero{padding:20px;border-radius:12px}
+  .hero h1{font-size:24px}
+  h2{font-size:20px;margin-top:40px}
+  table{font-size:14.5px}
+  th,td{padding:7px 9px}
+  td:first-child,th:first-child{min-width:5.5em}
+}
+@media print{nav.toc{display:none}main{max-width:none}details.answer{display:block}.hero,h2,th,.prompt-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="目錄">
+<button type="button" class="menu-btn" aria-expanded="false">目錄</button>
+<p class="toc-title">目錄</p>
+<ol>
+<li><a href="#sec-1">1. 安裝 PDM 用戶端和管理工具</a></li>
+<li><a href="#sec-2">2. 今天要做什麼</a></li>
+<li><a href="#sec-3">3. PDM 流程的基本元素</a></li>
+<li><a href="#sec-4">4. 案例：模具請購單</a></li>
+<li><a href="#sec-5">5. 跟做①：建狀態</a></li>
+<li><a href="#sec-6">6. 跟做②：建轉換、條件、權限</a></li>
+<li><a href="#sec-7">7. 跟做③：放還沒建變數的範本檔</a></li>
+<li><a href="#sec-8">8. 跟做④：幫欄位建變數</a></li>
+<li><a href="#sec-9">9. 跟做⑤：建資料卡</a></li>
+<li><a href="#sec-10">10. 跟做⑥：建序號和後台範本</a></li>
+<li><a href="#sec-11">11. 跟做⑦：開兩張單，看流程正不正常</a></li>
+<li><a href="#sec-12">12. 下課前收尾</a></li>
+<li><a href="#sec-13">13. 有空再講：巨集鎖保護、清單建立、搜尋卡、建立帳號、發行 PDF</a></li>
+<li><a href="#sec-14">14. 重點回顧</a></li>
+<li><a href="#sec-15">15. 隨堂測驗</a></li>
+<li><a href="#sec-16">16. 名詞表</a></li>
+</ol>
+</nav>
+<main>
+<div class="hero">
+<h1>PDM 流程設計入門：模具請購單</h1>
+<p>研發文管課｜日期：2026/12/17｜120 分鐘</p>
+</div>
+
+<h2 id="sec-1">1. 安裝 PDM 用戶端和管理工具</h2>
+<p>目的：電腦能連上保存檔 CFPDM，並且有「管理工具」可以建流程。<br><small>註記：管理工具需開權限。</small></p>
+<p>C++ 和 PDM 的安裝檔放在：</p>
+<div class="prompt"><div class="prompt-bar"><span>安裝檔路徑</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>\\192.168.1.20\Public\資訊室\文管PDM程式</pre></div>
+<p><strong>依照講師步驟操作即可</strong>，順序如下：</p>
+<div class="tbl"><table>
+<tr><th style="width:5em">順序</th><th>做什麼</th></tr>
+<tr><td>1</td><td>設 host：加一行 <code>192.168.1.151 CFPDM</code>（可用下方複製鈕）</td></tr>
+<tr><td>2</td><td>安裝 C++</td></tr>
+<tr><td>3</td><td>安裝 PDM</td></tr>
+</table></div>
+<div class="prompt"><div class="prompt-bar"><span>host 要加的一行</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>192.168.1.151 CFPDM</pre></div>
+<h3>看到什麼算成功</h3>
+<ul>
+<li>檔案總管打開 <code>D:\CFPDM</code>，看得到資料夾。看資料夾圖示的顏色：<span style="color:#16a34a;font-weight:700">綠色資料夾</span>＝連線成功；<span style="color:#2563eb;font-weight:700">藍色資料夾</span>＝離線狀態。<br><small>註記：離線時，在資料夾上選「工具」→「連線操作」就能上線。</small></li>
+</ul>
+
+<h2 id="sec-2">2. 今天要做什麼</h2>
+<p>今天你會在 PDM 的練習空間，親手做出一個能跑的「模具請購流程」：先建狀態和轉換，把流程搭好；再放範本檔、幫欄位建變數、建資料卡、建序號和後台範本，最後開兩張單，確認單子會走到對的人手上。</p>
+
+<h3>上課前確認</h3>
+<div class="tbl"><table>
+<tr><th style="width:3em">#</th><th>項目</th><th>怎麼確認</th></tr>
+<tr><td>1</td><td>PDM</td><td>PDM 已安裝完成，檔案總管打開 <code>D:\CFPDM</code> 是<span style="color:#16a34a;font-weight:700">綠色資料夾</span></td></tr>
+<tr><td>2</td><td>Excel 巨集</td><td>Excel 已啟用巨集：檔案 →（左下角「其他」）→ 選項 → 信任中心 → 信任中心設定 → 巨集設定 → 選「啟用 VBA 巨集」→ 確定</td></tr>
+</table></div>
+
+<h3>開立練習用的子資料夾</h3>
+<ol>
+<li>檔案總管打開練習資料夾 <code>D:\CFPDM\01_研發部\92_研發文管室\練習測試</code>。</li>
+<li>在空白處按右鍵 →「新增」→「資料夾」，名稱打 <code>00_模具請購單</code>。</li>
+<li>今天的資料卡、範本、流程都只套用到這個資料夾；開單、驗收也都在這裡做。</li>
+</ol>
+<div class="prompt"><div class="prompt-bar"><span>資料夾名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>00_模具請購單</pre></div>
+
+<h3>名稱規則</h3>
+<p>練習空間在正式的保存檔裡。資料卡、範本、流程是<strong>整個保存檔共用</strong>的，名稱開頭一律加 <code>練習_</code>，一眼就分得出不是正式設定，課後也知道哪些要清掉：</p>
+<div class="tbl"><table>
+<tr><th>東西</th><th>名稱</th></tr>
+<tr><td>資料卡</td><td><code>練習_模具請購單</code></td></tr>
+<tr><td>範本</td><td><code>練習_模具請購單</code>（功能表字串 <code>\練習\練習_模具請購單</code>）</td></tr>
+<tr><td>範本卡片</td><td><code>練習_模具請購單</code>（複製正式的範本卡片改名）</td></tr>
+<tr><td>序號</td><td><code>練習_模具請購單</code>（自己新建，不用正式單據的序號）</td></tr>
+<tr><td>流程</td><td><code>99_練習_模具請購流程</code></td></tr>
+<tr><td>變數</td><td>原有的 <code>_GV_</code> 變數只用、不改；跟做④ 自己<strong>新建兩個練習變數</strong> <code>_GV_Factoryyy</code>、<code>_GV_Supplierrr</code>（字尾多打字母，跟正式的 <code>_GV_Factory</code>、<code>_GV_Supplier</code> 分開），下課前刪除</td></tr>
+</table></div>
+<p>流程只套用到練習資料夾底下的 <code>00_模具請購單</code>，不可以套到正式資料夾。</p>
+
+<h3>今天用的帳號</h3>
+<p>今天<strong>不用測試帳號</strong>，全程用你自己的種子帳號，一個人扮演所有角色（工程師、一課主管、二課主管、研發經理、總經理）。轉換權限、範本權限都勾自己的種子帳號；流程中要寄信的通知，一律設定<strong>種子信箱</strong>。簽核時不用換帳號登入。</p>
+<p>正式上線時，再把權限換成各關真正的人或群組。</p>
+
+<h2 id="sec-3">3. PDM 流程的基本元素</h2>
+<p>今天會用到這些元素，先認識名字和用途：</p>
+<div class="tbl"><table>
+<tr><th>元素</th><th>是什麼</th><th>今天的例子</th></tr>
+<tr><td>變數</td><td>一個有名字的欄位，存單子上的值，系統可以拿來判斷</td><td><code>_GV_ApplicationDepartment</code>（申請單位）</td></tr>
+<tr><td>資料卡</td><td>把變數排成一張表單，點檔案時在預覽區看到</td><td><code>練習_模具請購單</code></td></tr>
+<tr><td>範本</td><td>開新單用的設定：按右鍵「新增」就複製一份新單，放到目前的資料夾</td><td><code>練習_模具請購單</code></td></tr>
+<tr><td>序號</td><td>開新單時自動給號，不會重複</td><td><code>練習_模具請購單</code>（跟做⑥ 自己建）</td></tr>
+<tr><td>狀態</td><td>單子停留的地方。一張單同一時間只會在一個狀態</td><td>一課主管簽核中</td></tr>
+<tr><td>轉換</td><td>從一個狀態到下一個狀態的箭頭</td><td>核准、退回</td></tr>
+<tr><td>權限</td><td>誰可以按這個轉換、誰可以改資料卡</td><td>「一課主管簽核中」的主管核准，只有一課主管能按</td></tr>
+<tr><td>條件</td><td>轉換要符合的規則</td><td><code>_GV_Judgment</code> 等於 1</td></tr>
+<tr><td>自動轉換</td><td>不用人按，條件符合就自己走</td><td>判斷申請單位後送到該課的填單申請中；判斷金額後送經理或總經理</td></tr>
+<tr><td>通知</td><td>轉換完成時，自動寄郵件給下一關的人。設在轉換（線）上</td><td>送單位主管時，寄信通知該課主管</td></tr>
+</table></div>
+
+<h3>資料卡上的變數，是透過 Excel 定義的</h3>
+<p>模具請購單是 Excel 檔。資料卡上的每個變數，都先在 Excel 裡定義好，PDM 再對過去。PDM 不會直接讀儲存格，中間靠三段串起來：</p>
+<div class="tbl"><table>
+<tr><th>段</th><th>在哪裡</th><th>做什麼</th><th>範本原本就有的例子</th></tr>
+<tr><td>① 已命名的儲存格</td><td>Excel：公式 → 名稱管理員</td><td>幫儲存格取一個名字</td><td><code>_GV_FormNumber</code> 指到 <code>模具請購單!F4</code></td></tr>
+<tr><td>② 自訂屬性（連結到內容）</td><td>Excel：檔案 → 資訊 → 內容 → 進階內容 → 自訂</td><td>同名屬性，勾「連結到內容」，來源是 ① 的名稱。屬性值跟著儲存格走</td><td>屬性 <code>_GV_FormNumber</code></td></tr>
+<tr><td>③ PDM 變數</td><td>管理工具：變數</td><td>屬性對到 ② 的名稱、副檔名 <code>xlsm</code>。PDM 讀寫的是 ② 這個屬性</td><td>變數 <code>_GV_FormNumber</code></td></tr>
+</table></div>
+<p>範本裡原有的 <code>_GV_</code> 變數，這三段都已經做好了。今天在跟做④ 會自己幫「生產工廠」「請購廠商」兩個欄位，從頭建一次這三段，<strong>新建的變數名稱</strong>是：</p>
+<div class="prompt"><div class="prompt-bar"><span>生產工廠的變數名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>_GV_Factoryyy</pre></div>
+<div class="prompt"><div class="prompt-bar"><span>請購廠商的變數名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>_GV_Supplierrr</pre></div>
+<p>三段的名稱一模一樣，資料卡和 Excel 才對得起來。</p>
+
+<h3>金額判斷：Excel 先算，PDM 只看結果</h3>
+<p>模具費要不要送總經理，不是在 PDM 裡比大小，而是在 Excel 裡先算好：</p>
+<div class="tbl"><table>
+<tr><th>儲存格</th><th>變數</th><th>公式</th><th>意思</th></tr>
+<tr><td><code>Q8～Q17</code></td><td>—</td><td>工程師輸入</td><td>每一項模具的費用</td></tr>
+<tr><td><code>Q18</code></td><td><code>_GV_Moldfee</code></td><td><code>=SUM(Q8:T17)</code></td><td>模具費合計</td></tr>
+<tr><td><code>Q19</code></td><td><code>_GV_Judgment</code></td><td><code>=IF(Q18&gt;=10001,1,0)</code></td><td>超過 10,000 元是 1，否則是 0</td></tr>
+</table></div>
+<p>PDM 的自動轉換只看 <code>_GV_Judgment</code> 是 0 還是 1。為什麼不直接拿 <code>_GV_Moldfee</code> 比大小？因為它在 PDM 是<strong>文字</strong>型態，照文字比，「8000」會被當成比「10001」大。</p>
+<div class="note"><p><strong>為什麼一定要啟用巨集、存成 .xlsm：</strong>合計和判斷都是公式，要等 Excel 重新計算，連結到這些儲存格的自訂屬性才會更新。空白範本的巨集會在開檔時重新計算並保護工作表，存檔前再解除保護、重新計算一次。</p>
+<ul>
+<li>檔案類型要是 <strong>.xlsm（啟用巨集的活頁簿）</strong>。存成 .xlsx，巨集會被拿掉。</li>
+<li>Excel 要<strong>啟用巨集</strong>。沒啟用的話巨集不會跑，<code>_GV_Judgment</code> 可能一直是 0，所有單子都送研發經理。</li>
+</ul></div>
+
+<h3>一張單走一趟</h3>
+<ol>
+<li>一課工程師在資料夾按右鍵 →「新增」→「模具請購單」。範本複製出一張新單，序號給了單號，檔名就是單號。</li>
+<li>工程師打開 Excel，在模具費填 8,000，存檔。巨集重新計算：合計 8,000，判斷值 0。資料卡填申請單位「一課」，存回。</li>
+<li>單子存回後進到流程起點「判斷申請單位」。系統看申請單位是一課，自動走「Auto_一課」到「一課填單申請中」。</li>
+<li>工程師按「送單位主管」，單子到「一課主管簽核中」，同時寄信通知一課主管。</li>
+<li>二課主管想簽這張：簽不了，「一課主管簽核中」的主管核准只有一課主管能按。</li>
+<li>一課主管按「主管核准」。單子到「判斷金額」，系統看判斷值是 0，自己把單子送到「研發經理核決中」。</li>
+<li>研發經理按「核准」，單子到「歸檔」。從頭到尾每一關誰簽、什麼時候簽，都留在歷程裡。</li>
+</ol>
+
+<h2 id="sec-4">4. 案例：模具請購單</h2>
+<p>研發部有一課、二課。模具請購單要照下面的規則簽核。</p>
+
+<h3>規則</h3>
+<ul>
+<li>單子先給<strong>申請單位自己的課主管</strong>簽，別課的主管不能簽。</li>
+<li>課主管簽完，<strong>模具費 10,000 元以下</strong>由研發經理核准；<strong>超過 10,000 元</strong>由總經理核准。由系統自動判斷。</li>
+<li>課主管可以退回，退回後回到申請人。</li>
+<li>單子不刪除，不用的改成「作廢」。</li>
+</ul>
+
+<h3>今天要做的流程</h3>
+<figure class="flow" style="margin:14px 0"><svg viewBox="0 0 720 590" width="100%" style="max-width:720px;font-family:inherit" role="img" aria-label="模具請購流程圖">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#4a525c"/></marker></defs>
+<g font-size="15" text-anchor="middle" fill="#1f2328">
+<g stroke="#0b5cad" stroke-width="2" fill="#e8f1fb">
+<rect x="145" y="120" width="170" height="40" rx="8"/>
+<rect x="145" y="220" width="170" height="40" rx="8"/>
+<rect x="405" y="120" width="170" height="40" rx="8"/>
+<rect x="405" y="220" width="170" height="40" rx="8"/>
+<rect x="100" y="440" width="180" height="40" rx="8"/>
+<rect x="440" y="440" width="180" height="40" rx="8"/>
+</g>
+<rect x="595" y="15" width="100" height="36" rx="18" fill="#f4f6f8" stroke="#4a525c" stroke-width="2"/>
+<rect x="290" y="535" width="140" height="40" rx="20" fill="#e6f4ea" stroke="#1a7f37" stroke-width="2"/>
+<g fill="#fff4d6" stroke="#b7791f" stroke-width="2">
+<polygon points="250,10 470,10 500,35 470,60 250,60 220,35"/>
+<polygon points="250,330 470,330 500,355 470,380 250,380 220,355"/>
+</g>
+<text x="360" y="32" font-size="13" fill="#4a525c">起點</text>
+<text x="360" y="50">判斷申請單位（自動）</text>
+<text x="230" y="145">一課填單申請中</text>
+<text x="230" y="245">一課主管簽核中</text>
+<text x="490" y="145">二課填單申請中</text>
+<text x="490" y="245">二課主管簽核中</text>
+<text x="360" y="360">判斷金額（自動）</text>
+<text x="190" y="465">研發經理核決中</text>
+<text x="530" y="465">總經理核決中</text>
+<text x="645" y="38">作廢</text>
+<text x="360" y="560">歸檔</text>
+<g stroke="#4a525c" stroke-width="1.8" fill="none" marker-end="url(#ar)">
+<path d="M300,60 L230,118"/>
+<path d="M420,60 L490,118"/>
+<line x1="205" y1="160" x2="205" y2="218"/>
+<line x1="255" y1="220" x2="255" y2="162"/>
+<line x1="465" y1="160" x2="465" y2="218"/>
+<line x1="515" y1="220" x2="515" y2="162"/>
+<path d="M230,260 L320,328"/>
+<path d="M490,260 L400,328"/>
+<path d="M300,380 L190,438"/>
+<path d="M420,380 L530,438"/>
+<path d="M190,480 L300,538"/>
+<path d="M530,480 L420,538"/>
+</g>
+<g font-size="13" fill="#4a525c">
+<text x="255" y="88" text-anchor="end">Auto_一課</text>
+<text x="465" y="88" text-anchor="start">Auto_二課</text>
+<text x="645" y="68" font-size="12">兩個填單申請中</text>
+<text x="645" y="83" font-size="12">都可作廢</text>
+<text x="199" y="186" text-anchor="end">送單位主管</text>
+<text x="199" y="202" text-anchor="end" fill="#0b5cad">（寄信）</text>
+<text x="261" y="194" text-anchor="start">退回</text>
+<text x="459" y="186" text-anchor="end">送單位主管</text>
+<text x="459" y="202" text-anchor="end" fill="#0b5cad">（寄信）</text>
+<text x="521" y="194" text-anchor="start">退回</text>
+<text x="262" y="300" text-anchor="end">主管核准</text>
+<text x="458" y="300" text-anchor="start">主管核准</text>
+<text x="195" y="408">判斷值 = 0</text>
+<text x="530" y="408">判斷值 = 1</text>
+<text x="215" y="518">核准</text>
+<text x="505" y="518">核准</text>
+</g></g></svg></figure>
+<p>一共 10 個狀態、14 條轉換。每個課各一套「填單申請中」和「主管簽核中」。有兩個自動狀態：起點的「判斷申請單位」決定單子進哪一課，「判斷金額」決定送經理還是總經理。</p>
+<div class="note"><p>每個課一套狀態的好處是清楚：單子停在「一課主管簽核中」，一看就知道在等誰。代價是課越多、狀態越多：新增一個課，要多 2 個狀態、5 條轉換（判斷、送主管、作廢、退回、核准）。正式的模具請購流程曾經長到 37 個狀態，就是這樣一課一課加上去的。</p></div>
+
+<h2 id="sec-5">5. 跟做①：建狀態</h2>
+<p>目的：建 10 個狀態，也就是單子會停留或經過的 10 個地方。</p>
+<h3>逐步操作</h3>
+<ol>
+<li>在「工作流程」上按右鍵 →「新工作流程」，名稱 <code>99_練習_模具請購流程</code>。</li>
+<li>工作流程屬性的「條件」：設成「路徑包含」練習資料夾的 <code>00_模具請購單</code>（寫完整路徑，也就是 <code>D:\CFPDM\01_研發部\92_研發文管室\練習測試\00_模具請購單</code>）。這樣只有放在這個資料夾的檔案會進這個流程。</li>
+<li>在流程畫面上放 10 個狀態，照下表命名。</li>
+<li>每個狀態的「權限」（檔案的權限）：只加「種子人員」群組，給「讀取」；兩個「填單申請中」另外給「修改」（可以改資料卡和 Excel）。誰可以按哪條轉換，在跟做② 的轉換權限另外設。</li>
+</ol>
+<div class="tbl"><table>
+<tr><th style="width:3em">#</th><th>狀態</th><th>說明</th></tr>
+<tr><td>1</td><td>判斷申請單位</td><td>起點，自動狀態。單子存回 <code>00_模具請購單</code> 就在這裡，馬上依申請單位送到該課</td></tr>
+<tr><td>2</td><td>一課填單申請中</td><td rowspan="2">各課工程師填單、修改的地方</td></tr>
+<tr><td>3</td><td>二課填單申請中</td></tr>
+<tr><td>4</td><td>一課主管簽核中</td><td rowspan="2">等該課主管簽核</td></tr>
+<tr><td>5</td><td>二課主管簽核中</td></tr>
+<tr><td>6</td><td>判斷金額</td><td>自動狀態，單子只會路過，不會停留</td></tr>
+<tr><td>7</td><td>研發經理核決中</td><td>10,000 元以下</td></tr>
+<tr><td>8</td><td>總經理核決中</td><td>超過 10,000 元</td></tr>
+<tr><td>9</td><td>歸檔</td><td>完成</td></tr>
+<tr><td>10</td><td>作廢</td><td>不用的單，保留不刪</td></tr>
+</table></div>
+<div class="prompt"><div class="prompt-bar"><span>狀態名稱（逐行複製）</span><button type="button" class="copy" aria-label="複製狀態名稱">複製</button></div><pre>判斷申請單位
+一課填單申請中
+二課填單申請中
+一課主管簽核中
+二課主管簽核中
+判斷金額
+研發經理核決中
+總經理核決中
+歸檔
+作廢</pre></div>
+<h3>看到什麼算成功</h3>
+<p>流程畫面上有 10 個狀態。「判斷申請單位」是起始狀態（以講師示範為準，通常是第一個放上去的狀態）。</p>
+<h3>卡住時</h3>
+<div class="tbl"><table>
+<tr><th>狀況</th><th>處理</th></tr>
+<tr><td>流程條件不知道怎麼填</td><td>先跳過，講師帶你一起設定</td></tr>
+<tr><td>做不完</td><td>請講師幫你匯入停點 1（狀態已建好）</td></tr>
+</table></div>
+
+<h2 id="sec-6">6. 跟做②：建轉換、條件、權限</h2>
+<p>目的：把狀態用箭頭接起來，決定誰可以按、什麼情況才能走。這一節是今天的重點。</p>
+<div class="tbl"><table>
+<tr><th>從</th><th>轉換名稱</th><th>到</th><th>誰可以按</th><th>條件</th><th>郵件通知</th><th>條數</th></tr>
+<tr><td>判斷申請單位</td><td>Auto_一課<br>Auto_二課</td><td>該課填單申請中</td><td>自動</td><td><code>_GV_ApplicationDepartment</code> 等於 該課（一課／二課）</td><td>—</td><td>2</td></tr>
+<tr><td>X課填單申請中</td><td>送單位主管</td><td>X課主管簽核中</td><td>工程師</td><td>—</td><td>種子信箱<br><small>（正式為 X課主管）</small></td><td>2</td></tr>
+<tr><td>X課填單申請中</td><td>作廢</td><td>作廢</td><td>工程師</td><td>—</td><td>—</td><td>2</td></tr>
+<tr><td>X課主管簽核中</td><td>主管核准</td><td>判斷金額</td><td>X課主管</td><td>—</td><td>—</td><td>2</td></tr>
+<tr><td>X課主管簽核中</td><td>退回申請人</td><td>X課填單申請中</td><td>X課主管</td><td>—</td><td>—</td><td>2</td></tr>
+<tr><td>判斷金額</td><td>Auto_送經理</td><td>研發經理核決中</td><td>自動</td><td><code>_GV_Judgment</code> 等於 0</td><td>—</td><td>1</td></tr>
+<tr><td>判斷金額</td><td>Auto_送總經理</td><td>總經理核決中</td><td>自動</td><td><code>_GV_Judgment</code> 等於 1</td><td>—</td><td>1</td></tr>
+<tr><td>研發經理核決中</td><td>經理核准</td><td>歸檔</td><td>研發經理</td><td>—</td><td>—</td><td>1</td></tr>
+<tr><td>總經理核決中</td><td>總經理核准</td><td>歸檔</td><td>總經理</td><td>—</td><td>—</td><td>1</td></tr>
+</table></div>
+
+<p>表裡的 X 代表一、二，兩個課各拉一條，一共 14 條。</p>
+<h3>逐步操作</h3>
+<ol>
+<li>從「從」的狀態拉一條轉換到「到」的狀態，照上表命名。</li>
+<li>轉換屬性的「權限」：今天每條都勾你自己的種子帳號（正式使用時才照「誰可以按」那一欄勾真正的人）。</li>
+<li>有條件的轉換，在「條件」加一列：變數、比較方式、值照上表填（組態欄維持預設）。</li>
+<li>四條「Auto_」轉換（判斷申請單位出去 2 條、判斷金額出去 2 條），類型選「自動」。</li>
+<li>兩條「送單位主管」，在轉換的「通知」設定<strong>種子信箱</strong>，單子送出時會寄郵件到種子信箱（正式使用時改成該課主管；以講師示範為準）。</li>
+<li>存檔。</li>
+</ol>
+<div class="note"><p>金額的門檻寫在 Excel 的 Q19 公式裡，PDM 只看判斷值是 0 還是 1，兩條 Auto_ 條件剛好互補，不會有單子卡住。以後門檻要改，改的是 Excel 範本，不用動流程。</p></div>
+
+<h3>看到什麼算成功</h3>
+<p>流程畫面上 14 條箭頭都接好；「判斷申請單位」出去的 2 條和「判斷金額」出去的 2 條是自動轉換；2 條「送單位主管」都設了通知。</p>
+<h3>卡住時</h3>
+<div class="tbl"><table>
+<tr><th>狀況</th><th>處理</th></tr>
+<tr><td>主管核准要不要加條件？</td><td>不用。單子已經在該課自己的狀態裡，只要權限只勾該課主管，別課主管就按不了</td></tr>
+<tr><td>條件的變數清單找不到 _GV_ 變數</td><td>捲動找，或在清單裡打 <code>_GV_</code> 篩選</td></tr>
+<tr><td>做不完</td><td>請講師幫你匯入停點 2（流程已建好）</td></tr>
+</table></div>
+
+<h2 id="sec-7">7. 跟做③：放還沒建變數的範本檔</h2>
+<p>目的：流程建好了，把講師給的範本檔放進 PDM。這份範本有兩個欄位還沒建變數，跟做④ 自己建。資料夾要有流程管著，檔案才放得進去，所以這一步排在流程之後。</p>
+<h3>逐步操作</h3>
+<ol>
+<li>講師會給你一份範本檔 <code>模具請購單-練習版本.xlsm</code>，先存在自己電腦。</li>
+<li>檔案總管打開 <code>D:\CFPDM\01_研發部\92_研發文管室\練習測試</code>，空白處按右鍵 →「新增」→「資料夾」，名稱打 <code>範本</code>。</li>
+<li>把範本檔拖進 <code>練習測試\範本</code>，跳出存回視窗就按「存回」。</li>
+</ol>
+<div class="prompt"><div class="prompt-bar"><span>資料夾名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>範本</pre></div>
+<h3>看到什麼算成功</h3>
+<p><code>練習測試\範本</code> 裡有 <code>模具請購單-練習版本.xlsm</code>，圖示不是取出狀態。</p>
+<h3>卡住時</h3>
+<div class="tbl"><table>
+<tr><th>狀況</th><th>處理</th></tr>
+<tr><td>檔案拖不進去</td><td>流程還沒存檔，或流程沒套用到這個資料夾；回上一步確認（以講師示範為準）</td></tr>
+</table></div>
+
+<h2 id="sec-8">8. 跟做④：幫欄位建變數</h2>
+<p>目的：找到今天要用的 5 個變數，看懂它們在 Excel 和 PDM 各在哪裡；再在 PDM 裡的範本檔上，自己幫兩個欄位建變數。<strong>原有的 _GV_ 變數只看不改。</strong></p>
+<div class="tbl"><table>
+<tr><th>變數</th><th>資料卡欄位</th><th>Excel 儲存格</th><th>誰填</th><th>流程怎麼用</th></tr>
+<tr><td><code>_GV_FormNumber</code></td><td>單號</td><td><code>F4</code></td><td>範本自動帶入</td><td>—</td></tr>
+<tr><td><code>_GV_ApplicationDepartment</code></td><td>申請單位</td><td><code>AC28</code></td><td>資料卡</td><td>判斷給哪一課的主管簽</td></tr>
+<tr><td><code>_GV_DrawNumber1</code></td><td>圖號</td><td><code>L8</code></td><td>資料卡</td><td>—</td></tr>
+<tr><td><code>_GV_Moldfee</code></td><td>模具費合計</td><td><code>Q18</code>（加總公式）</td><td>在 Excel 逐列輸入，合計自動算</td><td>資料卡顯示用</td></tr>
+<tr><td><code>_GV_Judgment</code></td><td>（不放資料卡）</td><td><code>Q19</code>（判斷公式）</td><td>Excel 自動算</td><td>決定送經理還是總經理</td></tr>
+</table></div>
+
+<h3>逐步操作</h3>
+<ol>
+<li>到 PDM 的 <code>練習測試\範本</code>，在 <code>模具請購單-練習版本.xlsm</code> 上按右鍵 →「取出」，再用 Excel 打開。</li>
+<li>Excel 上方出現安全性警告時，按「啟用內容」。</li>
+<li>公式 → 名稱管理員：找到上表 5 個名稱，看它們指到哪一格。</li>
+<li>檔案 → 資訊 → 內容 → 進階內容 →「自訂」頁：找到同名的屬性，「連結到內容」都有勾。</li>
+<li>在 <code>Q8</code> 打 <code>8000</code>，看 Q18、Q19；再改成 <code>68000</code>，看 Q19 變成什麼。</li>
+<li>PDM 管理工具 → 變數：找到上表 5 個變數，打開看屬性那一列對到哪個自訂屬性、副檔名是不是 <code>xlsm</code>。看完按取消。</li>
+</ol>
+
+<h3>練習：幫兩個欄位建變數</h3>
+<p>這份範本，表頭的「生產工廠」和「請購廠商」兩格已經拿掉變數。照上面看到的三段，自己幫它們建回來：Excel 命名儲存格 → 連結到內容的自訂屬性 → PDM 同名變數。</p>
+<div class="tbl"><table>
+<tr><th>表單欄位</th><th>儲存格</th><th>變數名稱</th><th>型態</th><th>先填</th><th>再改成</th></tr>
+<tr><td>生產工廠</td><td><code>P6</code></td><td><code>_GV_Factoryyy</code></td><td>文字</td><td>台中廠</td><td>彰化廠</td></tr>
+<tr><td>請購廠商</td><td><code>W6</code></td><td><code>_GV_Supplierrr</code></td><td>文字</td><td>大成模具</td><td>永泰模具</td></tr>
+</table></div>
+<div class="prompt"><div class="prompt-bar"><span>生產工廠的變數名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>_GV_Factoryyy</pre></div>
+<div class="prompt"><div class="prompt-bar"><span>請購廠商的變數名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>_GV_Supplierrr</pre></div>
+
+<h3>做之前、做完</h3>
+<p>做之前、做完各看一次，確認變數真的建起來了：</p>
+<div class="tbl"><table>
+<tr><th>看哪裡</th><th>做之前</th><th>做完</th></tr>
+<tr><td>點 <code>P6</code>，看左上角名稱方塊</td><td>顯示 <code>P6</code></td><td>顯示 <code>_GV_Factoryyy</code></td></tr>
+<tr><td>點 <code>W6</code>，看左上角名稱方塊</td><td>顯示 <code>W6</code></td><td>顯示 <code>_GV_Supplierrr</code></td></tr>
+<tr><td>公式 → 名稱管理員</td><td>沒有這兩個名稱</td><td>多了 <code>_GV_Factoryyy</code>、<code>_GV_Supplierrr</code></td></tr>
+<tr><td>進階內容 →「自訂」頁</td><td>沒有這兩個屬性</td><td>多了這兩個屬性，類型「文字」，連結到內容</td></tr>
+<tr><td>PDM 管理工具 → 變數</td><td>沒有這兩個變數</td><td>有這兩個變數（B 段自己建）</td></tr>
+</table></div>
+<p>做完記得在 PDM 存回，跟做⑥ 的範本會用這份。</p>
+
+<h3>A. Excel：命名儲存格和自訂屬性</h3>
+<p>兩個欄位各做一次：</p>
+<ol>
+<li>點表單上「生產工廠」右邊那格 <code>P6</code>（合併儲存格，點一下就好）。</li>
+<li>在左上角的「名稱方塊」打 <code>_GV_Factoryyy</code>，按 Enter。這一格就有名字了。</li>
+<li>在 <code>P6</code> 打「先填」那一欄的值。</li>
+<li>檔案 → 資訊 → 內容 → 進階內容 →「自訂」頁：名稱打 <code>_GV_Factoryyy</code>，勾「連結到內容」，來源選 <code>_GV_Factoryyy</code>，按「新增」。清單裡出現這個屬性，值是剛才填的字。</li>
+<li>換「請購廠商」那格 <code>W6</code>、<code>_GV_Supplierrr</code>，重做第 2～4 步。</li>
+<li>把兩格改成「再改成」那一欄的值，存檔（存成 .xlsm）。再打開「自訂」頁，兩個屬性的值都跟著變。</li>
+<li>關閉 Excel，回 PDM 在這個檔案上按右鍵 →「存回」。</li>
+</ol>
+
+<h3>B. PDM：建同名變數</h3>
+<ol>
+<li>管理工具 →「變數」上按右鍵 →「新變數」。</li>
+<li>名稱 <code>_GV_Factoryyy</code>，型態選「文字」。</li>
+<li>屬性區加一列：區塊 <code>CustomProperty</code>，屬性 <code>_GV_Factoryyy</code>（跟 Excel 自訂屬性同名），副檔名 <code>xlsm</code>（欄位名稱以講師示範為準）。</li>
+<li>按確定。<code>_GV_Supplierrr</code> 照做。</li>
+</ol>
+<div class="note"><p>PDM 的變數是整個保存檔共用的，這兩個練習變數<strong>下課前要刪除</strong>（第 12 節）。今天不把它們放上資料卡；要放的話，資料卡加一個欄位、指定這個變數就好。</p></div>
+<div class="note"><p>這 5 個變數是原本就有的，全公司共用。今天只用、不改：不要修改名稱、型態、屬性設定。</p></div>
+
+<h3>看到什麼算成功</h3>
+<ul>
+<li>Q8 打 8000 時，Q19 是 0；打 68000 時，Q19 是 1。</li>
+<li>PDM 的 <code>_GV_Judgment</code> 變數，屬性對到 Excel 的 <code>_GV_Judgment</code> 自訂屬性。</li>
+<li>Excel：點 P6、W6，名稱方塊顯示 <code>_GV_Factoryyy</code>、<code>_GV_Supplierrr</code>；改值存檔後，兩個自訂屬性的值跟著變。</li>
+<li>PDM：變數清單裡有 <code>_GV_Factoryyy</code> 和 <code>_GV_Supplierrr</code>（都是文字），屬性都對到同名的自訂屬性。</li>
+</ul>
+
+<h3>卡住時</h3>
+<div class="tbl"><table>
+<tr><th>狀況</th><th>處理</th></tr>
+<tr><td>Q19 沒跟著變</td><td>Excel 計算設成手動，按 F9；或沒按「啟用內容」</td></tr>
+<tr><td>名稱管理員找不到 _GV_ 名稱</td><td>開到的不是講師給的範本檔</td></tr>
+<tr><td>名稱方塊打完按 Enter 沒反應或跳錯誤</td><td>名稱不能有空格、不能用數字開頭；或這個名稱已經用過</td></tr>
+<tr><td>自訂頁的「連結到內容」是灰的</td><td>還沒幫這格命名；先做第 2 步</td></tr>
+<tr><td>屬性值沒跟著變</td><td>改完儲存格沒存檔；存檔後再打開自訂頁看</td></tr>
+<tr><td>點 P6 名稱方塊顯示 <code>_GV_Factory</code></td><td>開到原本的範本；確認開的是 <code>練習測試\範本</code> 裡的範本檔</td></tr>
+<tr><td>名稱只套到合併格的一部分</td><td>點的是合併格中間；先在名稱管理員刪掉，點合併格左上角重做</td></tr>
+<tr><td>PDM 說變數名稱已存在</td><td>上次練習沒刪，請講師確認後刪掉再建</td></tr>
+<tr><td>管理工具看不到「變數」</td><td>種子帳號權限還沒開，請講師確認</td></tr>
+</table></div>
+
+<h2 id="sec-9">9. 跟做⑤：建資料卡</h2>
+<p>目的：把變數排成一張表單，點模具請購單時就看得到。</p>
+
+<h3>逐步操作</h3>
+<ol>
+<li>在「資料卡」→「檔案資料卡」上按右鍵 →「新資料卡」，開啟資料卡編輯器。</li>
+<li>資料卡屬性：名稱 <code>練習_模具請購單</code>，副檔名 <code>xlsm</code>。</li>
+<li>放 4 個控制項，每個都在右邊屬性指定對應的變數：
+<div class="tbl"><table>
+<tr><th>標籤</th><th>控制項</th><th>變數</th><th>設定</th></tr>
+<tr><td>單號</td><td>編輯方塊</td><td><code>_GV_FormNumber</code></td><td>唯讀。值由範本帶入，這裡<strong>不要</strong>選序號</td></tr>
+<tr><td>申請單位</td><td>下拉清單</td><td><code>_GV_ApplicationDepartment</code></td><td>清單：一課、二課</td></tr>
+<tr><td>圖號</td><td>編輯方塊</td><td><code>_GV_DrawNumber1</code></td><td>—</td></tr>
+<tr><td>模具費合計</td><td>編輯方塊</td><td><code>_GV_Moldfee</code></td><td>唯讀。值是 Excel 算出來的，不在資料卡打</td></tr>
+</table></div></li>
+<li>存檔，關閉編輯器。</li>
+<li>把資料卡套用到 <code>00_模具請購單</code> 資料夾（方法以講師示範為準）。</li>
+</ol>
+<div class="prompt"><div class="prompt-bar"><span>申請單位下拉清單（逐行複製）</span><button type="button" class="copy" aria-label="複製下拉清單">複製</button></div><pre>一課
+二課</pre></div>
+<div class="note"><p>單號欄不要設序號當預設值。序號在下一節的範本裡取號；兩邊都設，一張單會取兩次號，檔名和單號就對不起來。</p></div>
+
+<h3>看到什麼算成功</h3>
+<p>把跟做④ 做好的檔案複製一份放進 <code>00_模具請購單</code>（例如改名 <code>測試.xlsm</code>），點一下，下方預覽區出現你的資料卡，有 4 個欄位。單號和模具費合計不能輸入，這是正常的。這個測試檔看完可以刪掉。</p>
+
+<h3>卡住時</h3>
+<div class="tbl"><table>
+<tr><th>狀況</th><th>處理</th></tr>
+<tr><td>點檔案沒看到資料卡</td><td>資料卡的副檔名不是 <code>xlsm</code>，或沒套用到 <code>00_模具請購單</code></td></tr>
+<tr><td>單號欄可以打字</td><td>單號欄沒設唯讀</td></tr>
+<tr><td>做不完</td><td>請講師幫你匯入停點 3（資料卡、序號、範本都已建好），直接跳到跟做⑦</td></tr>
+</table></div>
+
+<h2 id="sec-10">10. 跟做⑥：建序號和後台範本</h2>
+<p>目的：讓工程師在資料夾按右鍵「新增」，就開出一張新的模具請購單。檔名自動是單號，資料卡的單號也一起填好。</p>
+<p>後台範本是管理工具裡的設定，不是 <code>練習測試\範本</code> 那個 Excel 檔。它做三件事：</p>
+<ol>
+<li>從 <code>練習測試\範本</code> 裡的範本檔複製一份新單，放到目前的資料夾。</li>
+<li>向序號 <code>練習_模具請購單</code> 取一個號，當作檔名，例如 <code>TEST26001.xlsm</code>。</li>
+<li>把同一個號寫進 <code>_GV_FormNumber</code>。</li>
+</ol>
+
+<h3>先建序號</h3>
+<p>序號要先有，範本才選得到。</p>
+<ol>
+<li>管理工具 →「序號」上按右鍵 →「新序號」。</li>
+<li>名稱填 <code>練習_模具請購單</code>。</li>
+<li>格式依序組成：文字 <code>TEST</code> → 年份（2 碼）→ 計數器（3 碼）。</li>
+<li>「下一個計數值」填 <code>1</code>，下方範例會顯示 <code>TEST26001</code>。</li>
+<li>按確定（欄位名稱以講師示範為準）。</li>
+</ol>
+<div class="tbl"><table>
+<tr><th>格式片段</th><th>設定</th><th>例子</th></tr>
+<tr><td>文字</td><td><code>TEST</code></td><td>TEST</td></tr>
+<tr><td>年</td><td>2 碼</td><td>26</td></tr>
+<tr><td>計數器</td><td>3 碼，從 1 開始</td><td>001</td></tr>
+</table></div>
+<div class="prompt"><div class="prompt-bar"><span>序號名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>練習_模具請購單</pre></div>
+<div class="note"><p>序號整個保存檔共用。用自己建的練習序號，開多少張測試單都不會動到正式單據的號碼。</p></div>
+
+<h3>再建範本卡片和後台範本（管理工具）</h3>
+<ol>
+<li><strong>範本卡片</strong>：管理工具 →「卡片」→「範本卡片」，把正式的範本卡片複製一張，貼到正確的資料夾，改名 <code>練習_模具請購單</code>，再打開修改、存檔（複製哪一張、貼到哪個資料夾、改哪些欄位，以講師示範為準）。</li>
+<li>管理工具 →「範本」上按右鍵 →「新範本」。</li>
+<li>「範本名稱」頁：範本名稱填 <code>練習_模具請購單</code>；「功能表字串」填 <code>\練習\練習_模具請購單</code>。</li>
+<li>「範本卡片」頁：選第 1 步複製改名的 <code>練習_模具請購單</code>。</li>
+<li>範本變數：新增一個範本變數，名稱 <code>單號</code>，值的來源選序號 <code>練習_模具請購單</code>（剛才建的）。</li>
+<li>「檔案及資料夾」頁：加入 <code>練習測試\範本</code> 裡跟做④ 建好變數的那份 <code>模具請購單-練習版本.xlsm</code>。目標檔名用插入的方式放範本變數「單號」，後面接 <code>.xlsm</code>（加入方式以講師示範為準）。</li>
+<li>資料卡變數：設定 <code>_GV_FormNumber</code> 的值為範本變數「單號」。</li>
+<li>「使用者及群組」頁：勾你自己的種子帳號。</li>
+<li>存檔（各頁籤名稱以講師示範為準）。</li>
+</ol>
+<div class="prompt"><div class="prompt-bar"><span>範本名稱／範本卡片名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>練習_模具請購單</pre></div>
+<div class="prompt"><div class="prompt-bar"><span>功能表字串</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>\練習\練習_模具請購單</pre></div>
+<div class="note"><p>功能表字串裡的 <code>\</code> 會變成右鍵「新增」裡的一層分頁（子選單）：按右鍵「新增」時先看到「練習」，滑過去才看到「練習_模具請購單」。正式的範本也是這樣分層，例如 <code>\02_表單\…</code>。</p></div>
+<div class="note"><p>檔名和資料卡的單號，用的都是同一個範本變數，所以序號只取一次號，兩邊一定一樣。</p><p>序號產生的號碼就是單號，格式是 <code>TEST</code>＋年份兩碼＋3 碼流水號，例如 <code>TEST26001</code>。開頭用 <code>TEST</code>，不用正式單號的 <code>80C1</code>，一看就知道是練習單。</p><p>每開一張測試單就會用掉一個號，單號跳號是正常的。</p></div>
+
+<h3>看到什麼算成功</h3>
+<p>在 <code>00_模具請購單</code> 資料夾空白處按右鍵 →「新增」→「練習」，看得到 <code>練習_模具請購單</code>。按下去，資料夾多一個檔名像 <code>TEST26001.xlsm</code> 的檔案；點它，資料卡的單號和檔名一樣。流程已經建好，這張單會停在「判斷申請單位」（申請單位還是空白），看完可以刪掉；跟做⑦ 再正式開兩張單。</p>
+
+<h3>卡住時</h3>
+<div class="tbl"><table>
+<tr><th>狀況</th><th>處理</th></tr>
+<tr><td>「新增」選單裡沒有 練習_模具請購單</td><td>範本權限沒勾你目前登入的帳號</td></tr>
+<tr><td>「新增」裡沒有「練習」這層，或範本跑到別的分頁</td><td>功能表字串打錯；用複製鈕貼上，<code>\</code> 是半形反斜線</td></tr>
+<tr><td>範本變數選不到序號</td><td>序號還沒建，或沒按確定存起來；回「先建序號」</td></tr>
+<tr><td>單號格式不對</td><td>序號格式片段順序或位數錯，打開序號看下方範例是不是 <code>TEST26001</code></td></tr>
+<tr><td>檔名不是單號</td><td>目標檔名是直接打字，沒有用插入的方式放範本變數</td></tr>
+<tr><td>檔名有單號，資料卡單號空白</td><td>資料卡變數那一頁沒設 <code>_GV_FormNumber</code></td></tr>
+<tr><td>檔名和資料卡單號不一樣</td><td>資料卡的單號欄也設了序號，回跟做⑤ 拿掉</td></tr>
+<tr><td>做不完</td><td>請講師幫你匯入停點 3（資料卡、序號、範本都已建好）</td></tr>
+</table></div>
+
+<h2 id="sec-11">11. 跟做⑦：開兩張單，看流程正不正常</h2>
+<p>目的：流程全部建好後，開兩張範例單，用自己的種子帳號實際簽一次。</p>
+<div class="tbl"><table>
+<tr><th>範例單</th><th>申請單位</th><th>圖號</th><th>模具費（填在 Q8）</th><th>判斷值</th></tr>
+<tr><td>範例單1</td><td>一課</td><td>9010001</td><td>8000</td><td>0</td></tr>
+<tr><td>範例單2</td><td>二課</td><td>9020002</td><td>68000</td><td>1</td></tr>
+</table></div>
+
+<h3>逐步操作</h3>
+<p>全程用自己的種子帳號，不用換帳號。每次按右鍵「變更狀態」時，看清楚出現哪些轉換。</p>
+<div class="tbl"><table>
+<tr><th>步驟</th><th>做什麼</th><th>正常的樣子</th></tr>
+<tr><td>1</td><td>在 <code>00_模具請購單</code> 資料夾按右鍵 →「新增」→「練習」→ <code>練習_模具請購單</code>。用 Excel 打開新單（啟用內容），Q8 填 8000、存檔；資料卡填申請單位、圖號，存回。單子到「一課填單申請中」後，按「送單位主管」</td><td>檔名和資料卡單號一樣；資料卡模具費合計顯示 8000；存回後自動到「一課填單申請中」；送出後停在「一課主管簽核中」，種子信箱收到通知</td></tr>
+<tr><td>2</td><td>對範例單1 按右鍵「變更狀態」，先不要按，只看選單</td><td>只出現從「一課主管簽核中」出去的轉換，<strong>看不到二課的轉換</strong></td></tr>
+<tr><td>3</td><td>對範例單1 按「主管核准」</td><td>單子<strong>自動停在「研發經理核決中」</strong></td></tr>
+<tr><td>4</td><td>同樣方法開範例單2（Q8 填 68000），到「二課填單申請中」後送出，再按「主管核准」</td><td>單子<strong>自動停在「總經理核決中」</strong></td></tr>
+</table></div>
+<p>四步都對，流程就是正常的。最後點範例單1 看「歷程」，每一關誰簽、什麼時候簽都在上面。</p>
+
+<h3>不正常時先查</h3>
+<div class="tbl"><table>
+<tr><th>狀況</th><th>最常見的原因</th></tr>
+<tr><td>「新增」選單沒有範本</td><td>範本權限沒勾你的種子帳號</td></tr>
+<tr><td>變更狀態看不到要按的轉換</td><td>那條轉換的權限沒勾你的種子帳號</td></tr>
+<tr><td>步驟 1 停在「判斷申請單位」不動</td><td>資料卡沒填申請單位，或 Auto_ 條件的單位名稱跟下拉清單的字不一樣</td></tr>
+<tr><td>步驟 1 種子信箱沒收到通知</td><td>一課那條「送單位主管」的通知沒設種子信箱，或通知設在別條線上</td></tr>
+<tr><td>步驟 2 出現二課的轉換</td><td>線拉錯了：二課的轉換接到「一課主管簽核中」，回跟做② 對照轉換表</td></tr>
+<tr><td>步驟 3 停在「判斷金額」不動</td><td>Auto_ 轉換類型沒選自動，或條件選錯變數</td></tr>
+<tr><td>步驟 4 也跑去「研發經理核決中」</td><td>開 Excel 時沒按「啟用內容」，存檔時巨集沒重新計算，判斷值還是 0</td></tr>
+<tr><td>資料卡的模具費合計是 0 或空白</td><td>同上：巨集沒跑；或 Excel 存成了 .xlsx</td></tr>
+<tr><td>資料卡填的值，條件讀不到</td><td>填完沒有存回</td></tr>
+</table></div>
+
+<h2 id="sec-12">12. 下課前收尾</h2>
+<p>目的：練習用掉的東西都在正式保存檔裡，下課前照順序收乾淨。</p>
+<div class="tbl"><table>
+<tr><th style="width:5em">順序</th><th>收什麼</th><th>怎麼做</th><th style="white-space:nowrap">誰做</th></tr>
+<tr><td>1</td><td>兩個練習變數</td><td>管理工具 → 變數：在 <code>_GV_Factoryyy</code>、<code>_GV_Supplierrr</code> 上按右鍵 → 刪除</td><td style="white-space:nowrap">學員</td></tr>
+<tr><td>2</td><td>練習清單（有做第 13 節才有）</td><td>資料卡「申請單位」欄位改回原本類型、存檔，再到 管理工具 → 清單：<code>練習_申請單位</code> 按右鍵 → 刪除</td><td style="white-space:nowrap">學員</td></tr>
+<tr><td>3</td><td>Excel 複本</td><td>自己電腦上的檔案刪掉（已放進 <code>練習測試\範本</code> 的那份保留）</td><td style="white-space:nowrap">學員</td></tr>
+</table></div>
+<div class="note"><p>今天開的單不用刪，留在 <code>00_模具請購單</code> 給課後複習。</p></div>
+
+<h3>看到什麼算成功</h3>
+<ul>
+<li>變數清單裡找不到 <code>_GV_Factoryyy</code>、<code>_GV_Supplierrr</code>。</li>
+</ul>
+
+<h3>卡住時</h3>
+<div class="tbl"><table>
+<tr><th>狀況</th><th>處理</th></tr>
+<tr><td>變數刪不掉，說還在使用中</td><td>這個變數被放上資料卡了；先從資料卡拿掉該欄位、存檔，再刪變數</td></tr>
+</table></div>
+<p>資料卡、範本卡片、序號、範本、流程（名稱開頭 <code>練習_</code>）先保留，課後由講師清理。</p>
+
+<h2 id="sec-13">13. 有空再講：巨集鎖保護、清單建立、搜尋卡、建立帳號、發行 PDF</h2>
+<p>時間夠才講，不影響今天的流程能不能跑。</p>
+
+<h3>A. 巨集鎖保護</h3>
+<p>目的：不讓填單的人改到公式（例如 Q19 的金額判斷）和巨集。分兩層：</p>
+<div class="tbl"><table>
+<tr><th>保護什麼</th><th>怎麼做</th><th>效果</th></tr>
+<tr><td>巨集（VBA）</td><td>Alt＋F11 開 VBA 編輯器 → 工具 →「VBAProject 屬性」→「保護」頁：勾「鎖定專案以供檢視」，設密碼 → 存檔、關掉重開才生效</td><td>看不到、改不了巨集程式碼，巨集照常執行</td></tr>
+<tr><td>工作表</td><td>先選要讓人填的格 → 儲存格格式 →「保護」頁：取消勾「鎖定」；再到 校閱 →「保護工作表」，設密碼</td><td>只有取消鎖定的格可以填，公式格改不了</td></tr>
+</table></div>
+<div class="note"><p>資料卡會寫回 Excel 的格（例如 <code>AC28</code> 申請單位、<code>L8</code> 圖號、<code>P6</code>、<code>W6</code>）要取消鎖定，否則可能寫不回去（以實測為準）。</p><p>密碼由文管統一保管。忘了密碼就打不開巨集，只能從 ISO 原檔重做。</p></div>
+<p>練習：在跟做④ 做好的範本複本上，把 <code>P6</code>、<code>W6</code> 取消鎖定、保護工作表，試著改 <code>Q19</code>，會跳出不能修改的訊息。</p>
+
+<h3>B. 清單建立</h3>
+<p>目的：資料卡的欄位改成下拉選單，讓人用選的、不用打字。例如申請單位只能選「一課／二課」，就不會打錯字，Auto_ 轉換的條件一定對得上。</p>
+<ol>
+<li>管理工具 →「清單」上按右鍵 →「新清單」。</li>
+<li>名稱 <code>練習_申請單位</code>，值一行一個：一課、二課。按確定。</li>
+<li>打開資料卡 <code>練習_模具請購單</code>，點「申請單位」欄位，控制項類型改成「下拉方塊」，清單來源選 <code>練習_申請單位</code>（欄位名稱以講師示範為準）。</li>
+<li>存檔資料卡。點 <code>00_模具請購單</code> 裡的一張單，申請單位變成下拉選單。</li>
+</ol>
+<div class="prompt"><div class="prompt-bar"><span>清單名稱與值</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>練習_申請單位
+一課
+二課</pre></div>
+<div class="note"><p>清單也是整個保存檔共用的。做了這個練習，下課前跟兩個練習變數一起刪除：先把資料卡欄位改回原本的類型，再刪清單。</p></div>
+
+<h3>C. 搜尋資料卡</h3>
+<p>目的：單子多了以後，用單號、申請單位、圖號找單，不用一個資料夾一個資料夾翻。</p>
+<ol>
+<li>管理工具 →「資料卡」上按右鍵 →「新搜尋卡」。名稱 <code>練習_模具請購單搜尋</code>。</li>
+<li>拉三個編輯方塊進來，變數分別選 <code>_GV_FormNumber</code>（單號）、<code>_GV_ApplicationDepartment</code>（申請單位）、<code>_GV_DrawNumber1</code>（圖號）。</li>
+<li>再加一個「狀態」欄位，可以找「停在哪一關」的單（控制項名稱以講師示範為準）。</li>
+<li>搜尋卡屬性的「權限」：勾種子人員群組。存檔。</li>
+<li>檔案總管 PDM 的搜尋工具選 <code>練習_模具請購單搜尋</code>，申請單位打「一課」，按搜尋，找出跟做⑦ 開的範例單1。</li>
+</ol>
+<div class="prompt"><div class="prompt-bar"><span>搜尋卡名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>練習_模具請購單搜尋</pre></div>
+<div class="note"><p>搜尋卡用的是同一批變數，不用另外建；資料卡上有值的欄位才搜得到。搜尋卡也是整個保存檔共用的，名稱照樣加 <code>練習_</code>，課後由講師清理。</p></div>
+
+<h3>D. 建立帳號</h3>
+<p>目的：新同事要用 PDM 時，在管理工具幫他開帳號、放進對的群組。今天用的種子帳號就是這樣建出來的。</p>
+<ol>
+<li>管理工具 →「使用者」上按右鍵 →「新增使用者」。</li>
+<li>填登入名稱、完整名稱、密碼（以講師示範為準）。</li>
+<li>「群組」頁：勾要加入的群組，例如「種子人員」。權限盡量用群組給，不要一個一個人設。</li>
+<li>按確定。用新帳號登入檔案總管 PDM，確認看得到該看的資料夾。</li>
+</ol>
+<div class="note"><p>帳號、群組也是整個保存檔共用的。練習建的帳號名稱開頭加 <code>練習_</code>，用完請講師停用或刪除；不要動到正式同事的帳號和群組。</p></div>
+
+<h3>E. 發行 PDF</h3>
+<p>目的：單子歸檔時，系統自動轉一份 PDF 放在旁邊，給不用 PDM 的人看、也方便列印。</p>
+<ol>
+<li>管理工具 →「工作」：確認有轉 PDF 用的「轉換」工作（以講師示範為準）。</li>
+<li>打開流程，點「經理核准」那條轉換 →「動作」頁 → 新增動作，類型選「執行工作」，工作選轉 PDF 的那個。</li>
+<li>「總經理核准」那條照做，存檔。</li>
+<li>開一張單走到「歸檔」，同一個資料夾多出一份同名的 PDF。</li>
+</ol>
+<div class="note"><p>動作設在「進歸檔」的轉換上，所以只有簽完的單才會轉 PDF。Excel 轉 PDF 要在執行工作的電腦上裝 Excel，以講師示範為準。</p></div>
+
+<h2 id="sec-14">14. 重點回顧</h2>
+<ul>
+<li>資料卡上的變數是透過 Excel 定義的：命名儲存格 → 連結到內容的自訂屬性 → PDM 變數，三段名稱一樣。</li>
+<li>要計算的值（合計、判斷）放在 Excel 公式裡；單據要存 .xlsm、Excel 要啟用巨集，屬性才會更新。</li>
+<li>設計自己的流程時，先畫出流程圖：有哪些狀態、誰可以按哪條轉換、哪裡要自動判斷，畫清楚再進管理工具。</li>
+<li>先搭流程，再放檔、建變數、資料卡、範本：資料夾要有流程管著，檔案才放得進去。</li>
+<li>範本負責開新單：複製範本檔、向序號取號當檔名、同時寫進資料卡。序號只在範本取一次號。</li>
+<li>狀態是「單子在誰桌上」，轉換是「交給下一個人」。</li>
+<li>每個課一套「填單申請中、主管簽核中」，起點用自動狀態依申請單位分流；誰能簽，看轉換的<strong>權限</strong>。</li>
+<li>自動判斷讓 Excel 先算出 0 或 1，PDM 只看結果；文字型態的金額不要拿來比大小。</li>
+<li>練習空間在正式保存檔裡，名稱都加 <code>練習_</code>，原有變數只用不改，流程只套用 <code>00_模具請購單</code>。</li>
+</ul>
+
+<h2 id="sec-15">15. 隨堂測驗</h2>
+<h3>第 1 題</h3>
+<p>今天全部用自己的種子帳號簽。正式上線時，要讓二課主管核准不了一課的單，要設定哪裡？</p>
+<details class="answer"><summary>看答案</summary><p>「一課主管簽核中」出去的「主管核准」轉換，權限只勾一課主管。誰能按哪條轉換，是權限決定的。</p></details>
+
+<h3>第 2 題</h3>
+<p>為什麼自動轉換不直接寫「<code>_GV_Moldfee</code> 大於 10000」，而要看 <code>_GV_Judgment</code>？</p>
+<details class="answer"><summary>看答案</summary><p><code>_GV_Moldfee</code> 在 PDM 是文字型態，照文字比大小，「8000」會被當成比「10000」大。讓 Excel 用公式算出 0 或 1，PDM 只比對結果，不會出錯；門檻要改時也只改 Excel。</p></details>
+
+<h3>第 3 題</h3>
+<p>模具費 68,000 的單，卻被自動送到研發經理。最可能的原因是什麼？</p>
+<details class="answer"><summary>看答案</summary><p>開 Excel 時沒啟用巨集，存檔時沒重新計算，<code>_GV_Judgment</code> 還是 0。</p></details>
+
+<h3>第 4 題</h3>
+<p>同學在範本取了序號當檔名，資料卡的單號欄也設了序號當預設值。開新單時會發生什麼事？</p>
+<details class="answer"><summary>看答案</summary><p>一張單取兩次號：檔名是一個號，資料卡是下一個號，兩邊對不起來，序號也白白跳號。序號只在範本取一次，檔名和資料卡都用同一個範本變數。</p></details>
+
+<h3>第 5 題</h3>
+<p>同學把模具請購單另存成 .xlsx 再放進 PDM，發現資料卡的值和 Excel 對不起來。可能的原因是什麼？</p>
+<details class="answer"><summary>看答案</summary><p>存成 .xlsx 時巨集被拿掉了，合計和判斷不會重新計算。另外變數屬性的副檔名設的是 xlsm，.xlsx 檔根本不會對到這些變數。單據要維持 .xlsm，Excel 也要啟用巨集。</p></details>
+
+<h2 id="sec-16">16. 名詞表</h2>
+<div class="tbl"><table>
+<tr><th>名詞</th><th>意思</th></tr>
+<tr><td>保存檔（Vault）</td><td>PDM 存所有檔案和設定的地方。公司的保存檔叫 CFPDM</td></tr>
+<tr><td>管理工具</td><td>設定變數、資料卡、流程的程式，要有權限才能用</td></tr>
+<tr><td>變數</td><td>有名字的欄位，存單子上的值</td></tr>
+<tr><td>資料卡</td><td>把變數排成表單，點檔案時在預覽區看到</td></tr>
+<tr><td>範本</td><td>開新單用的設定：複製哪個檔、檔名怎麼取、資料卡先填什麼。設好後出現在右鍵「新增」選單</td></tr>
+<tr><td>序號</td><td>自動產生的流水號，例如單號</td></tr>
+<tr><td>已命名的儲存格</td><td>在 Excel 幫儲存格取的名字，例如 <code>_GV_FormNumber</code></td></tr>
+<tr><td>自訂屬性</td><td>Excel 檔案的屬性欄位。勾「連結到內容」就跟某個已命名的儲存格同步；PDM 變數讀寫的就是它</td></tr>
+<tr><td>.xlsm</td><td>啟用巨集的 Excel 活頁簿。存成 .xlsx 巨集會被拿掉</td></tr>
+<tr><td>工作流程</td><td>一張單從開始到結束的路線</td></tr>
+<tr><td>狀態</td><td>單子停留的地方，例如「一課主管簽核中」</td></tr>
+<tr><td>轉換</td><td>狀態到狀態的箭頭，例如「核准」「退回」</td></tr>
+<tr><td>條件</td><td>轉換要符合的規則，例如「申請單位等於一課」</td></tr>
+<tr><td>權限</td><td>誰可以按轉換、誰可以改資料卡</td></tr>
+<tr><td>自動轉換</td><td>不用人按，條件符合就自己走的轉換</td></tr>
+<tr><td>歷程</td><td>一張單的所有紀錄：誰、什麼時候、做了什麼</td></tr>
+<tr><td>.cex 檔</td><td>從管理工具匯出的設定檔，可以當備份或搬到別的保存檔</td></tr>
+</table></div>
+</main>
+</div>
+<script>
+(function(){
+  function copyText(t){
+    if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(t);}
+    return new Promise(function(res,rej){
+      var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');
+      a.style.position='fixed';a.style.top='-1000px';document.body.appendChild(a);a.select();
+      try{document.execCommand('copy')?res():rej();}catch(e){rej(e);}document.body.removeChild(a);
+    });
+  }
+  document.querySelectorAll('button.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var pre=b.closest('.prompt').querySelector('pre');
+      copyText(pre.textContent).then(function(){
+        b.textContent='已複製';b.classList.add('done');
+        setTimeout(function(){b.textContent='複製';b.classList.remove('done');},1800);
+      },function(){b.textContent='請手動選取複製';});
+    });
+  });
+  var nav=document.querySelector('nav.toc'),mb=document.querySelector('.menu-btn');
+  mb.addEventListener('click',function(){var o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o);mb.textContent=o?'收起目錄':'目錄';});
+  var links=[].slice.call(nav.querySelectorAll('a'));
+  links.forEach(function(a){a.addEventListener('click',function(){if(nav.classList.contains('open')){nav.classList.remove('open');mb.textContent='目錄';mb.setAttribute('aria-expanded','false');}});});
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function onScroll(){
+    var cur=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top<120)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===cur);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
+</body>
+</html>
