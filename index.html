@@ -156,7 +156,7 @@ figure.flow{background:var(--card);border:1px solid var(--line);border-radius:12
 <tr><td>範本</td><td><code>練習_模具請購單</code>（功能表字串 <code>\練習\練習_模具請購單</code>）</td></tr>
 <tr><td>範本卡片</td><td><code>練習_模具請購單</code>（複製正式的範本卡片改名）</td></tr>
 <tr><td>序號</td><td><code>練習_模具請購單</code>（自己新建，不用正式單據的序號）</td></tr>
-<tr><td>流程</td><td><code>99_練習_模具請購流程</code></td></tr>
+<tr><td>流程</td><td>用現有的 <code>【2026-12-10停用】新工作流程</code>（不新建流程）</td></tr>
 <tr><td>變數</td><td>原有的 <code>_GV_</code> 變數只用、不改；跟做④ 自己<strong>新建兩個練習變數</strong> <code>_GV_Factoryyy</code>、<code>_GV_Supplierrr</code>（字尾多打字母，跟正式的 <code>_GV_Factory</code>、<code>_GV_Supplier</code> 分開），下課前刪除</td></tr>
 </table></div>
 <p>流程只套用到練習資料夾底下的 <code>00_模具請購單</code>，不可以套到正式資料夾。</p>
@@ -297,9 +297,10 @@ figure.flow{background:var(--card);border:1px solid var(--line);border-radius:12
 
 <h2 id="sec-5">5. 跟做①：建狀態</h2>
 <p>目的：建 10 個狀態，也就是單子會停留或經過的 10 個地方。</p>
+<div class="prompt"><div class="prompt-bar"><span>要用的流程名稱</span><button type="button" class="copy" aria-label="複製">複製</button></div><pre>【2026-12-10停用】新工作流程</pre></div>
 <h3>逐步操作</h3>
 <ol>
-<li>在「工作流程」上按右鍵 →「新工作流程」，名稱 <code>99_練習_模具請購流程</code>。</li>
+<li>展開「工作流程」，找到現有的 <code>【2026-12-10停用】新工作流程</code>，按兩下打開。今天就在這個流程裡建狀態，<strong>不新建流程</strong>（開啟方式以講師示範為準）。</li>
 <li>工作流程屬性的「條件」：設成「路徑包含」練習資料夾的 <code>00_模具請購單</code>（寫完整路徑，也就是 <code>D:\CFPDM\01_研發部\92_研發文管室\練習測試\00_模具請購單</code>）。這樣只有放在這個資料夾的檔案會進這個流程。</li>
 <li>在流程畫面上放 10 個狀態，照下表命名。</li>
 <li>每個狀態的「權限」（檔案的權限）：只加「種子人員」群組，給「讀取」；兩個「填單申請中」另外給「修改」（可以改資料卡和 Excel）。誰可以按哪條轉換，在跟做② 的轉換權限另外設。</li>
@@ -623,7 +624,7 @@ figure.flow{background:var(--card);border:1px solid var(--line);border-radius:12
 <tr><th>狀況</th><th>處理</th></tr>
 <tr><td>變數刪不掉，說還在使用中</td><td>這個變數被放上資料卡了；先從資料卡拿掉該欄位、存檔，再刪變數</td></tr>
 </table></div>
-<p>資料卡、範本卡片、序號、範本、流程（名稱開頭 <code>練習_</code>）先保留，課後由講師清理。</p>
+<p>資料卡、範本卡片、序號、範本（名稱開頭 <code>練習_</code>）和流程 <code>【2026-12-10停用】新工作流程</code> 先保留，課後由講師清理。</p>
 
 <h2 id="sec-13">13. 有空再講：巨集鎖保護、清單建立、搜尋卡、建立帳號、發行 PDF</h2>
 <p>時間夠才講，不影響今天的流程能不能跑。</p>
